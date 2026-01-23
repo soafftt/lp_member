@@ -4,6 +4,7 @@ import (
 	"context"
 	"database"
 	"fmt"
+	"member"
 
 	"go.uber.org/fx"
 )
@@ -19,9 +20,15 @@ func main() {
 	app.Start(ctx)
 
 	// 로직 수행
-	for i := 0; i < 10; i++ {
-		fmt.Println(i)
+	info, err := member.GetById(ctx, 6)
+	if err != nil {
+		fmt.Println(err.Error())
+		panic(err)
 	}
+	fmt.Println("User Info:")
+	fmt.Println(info)
+
+	// 애플리케이션 종료
 
 	app.Stop(ctx)
 }
