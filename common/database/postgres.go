@@ -22,8 +22,8 @@ func ConnectPostgres(lc fx.Lifecycle) {
 	lc.Append(
 		fx.Hook{
 			OnStart: func(ctx context.Context) error {
-				// connStr := "postgres://postgres:1234@localhost:55000/lezhin"
-				connStr := "postgres://lezhin:lezhin@2024@127.0.0.1:5432/lezhin"
+				connStr := "postgres://postgres:1234@localhost:55000/lezhin"
+				// connStr := "postgres://lezhin:lezhin@2024@127.0.0.1:5432/lezhin"
 
 				pool, err := pgxpool.New(context.Background(), connStr)
 				if err != nil {

@@ -3,32 +3,49 @@ package main
 import (
 	"context"
 	"database"
-	"fmt"
 	"member"
+	"net/http"
+	"svr"
 
+	"github.com/gin-gonic/gin"
 	"go.uber.org/fx"
 )
 
+func RunServer(lc fx.Lifecycle, engin *gin.Engine) {
+	server := &http.Server{
+		Addr:    ":8080",
+		Handler: engin,
+	}
+
+	lc.Append(
+		fx.Hook{
+			OnStart: func(ctx context.Context) error {
+				go func() {
+					if err := server.ListenAndServe(); err != nil {
+						panic(err)
+					}
+				}()
+				return nil
+			},
+			OnStop: func(ctx context.Context) error {
+				if err := server.Shutdown(ctx); err != nil {
+					panic(err)
+				}
+				return nil
+			},
+		},
+	)
+}
+
 // main 함수
 func main() {
-	ctx := context.Background()
-
 	app := fx.New(
-		fx.Invoke(database.ConnectPostgres),
+		member.Module,
+		svr.Module,
+		fx.Invoke(
+			database.ConnectPostgres,
+			RunServer,
+		),
 	)
-
-	app.Start(ctx)
-
-	// 로직 수행
-	info, err := member.GetById(ctx, 6)
-	if err != nil {
-		fmt.Println(err.Error())
-		panic(err)
-	}
-	fmt.Println("User Info:")
-	fmt.Println(info)
-
-	// 애플리케이션 종료
-
-	app.Stop(ctx)
+	app.Run()
 }
